@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: dark; }
+html, body, #root { margin: 0; background: #0c0f14; color: #f1ede6; font-family: Manrope, system-ui, sans-serif; font-weight: 300; }
+body { overflow-x: hidden; }
+@layer components {
+  .glass { @apply bg-[rgba(16,19,25,.62)] border border-white/15 backdrop-blur-md; }
+  .pill { @apply glass rounded-full px-3.5 py-1.5 text-xs tracking-wider transition-colors hover:border-bronze hover:text-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-cad; }
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[.2em] text-bronze; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
