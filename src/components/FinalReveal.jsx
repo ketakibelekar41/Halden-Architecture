@@ -7,6 +7,7 @@ import { anim } from '../lib/state'
 import { E } from '../lib/timing'
 import { R } from '../animations/constructionTimeline'
 import { Glow } from './MaterialTransition'
+import SiteContext from './SiteContext'
 const GY = -9.3
 const Box = ({ s, p, c, r = 0.8, m = 0, glow }) => (
   <mesh position={p} castShadow receiveShadow><boxGeometry args={s} />{glow ? <Glow nightOnly /> : <meshStandardMaterial color={c} roughness={r} metalness={m} />}</mesh>)
@@ -106,6 +107,7 @@ export default function FinalReveal() {
       {loadPlants && <Boundary name="Tropical_Flowering_Plant.glb" fallback={<RoundTrees />}>
         <Suspense fallback={<RoundTrees />}><Shrubs list={SMALL} /><Shrubs list={BIG} /></Suspense>
       </Boundary>}
+      <SiteContext />
     </group>
   )
 }

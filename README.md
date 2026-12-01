@@ -57,8 +57,8 @@ Drag is mouse/pen only. On touch screens a finger drag scrolls the page.
 
 - Five storeys above the foundation and the 4th-floor apartment: ribbon windows on every face (one long glass band split by thin mullions), brown slab bands, roof with a plant room.
 - The apartment's own windows use the same sizes and frames as the floors above and below. A solid wall stays behind the bathroom and the balcony is open.
-- Surrounding plot: flowering shrubs and larger trees (all `Tropical_Flowering_Plant.glb`), path, entrance canopy.
-- **Skyline (`Skyline.jsx`):** sky dome, sun and moon, stars, clouds, ring road with street lamps and moving cars, and a ring of 78 towers. At night the windows light up, tower tops blink red, and dusk passes through an orange horizon.
+- Surrounding plot: GLB flowering plants, a path and entrance canopy, plus procedural tree belts, campus streets and four windowed neighboring buildings with rooftop equipment. This designed context is illustrative, informed by the supplied map location; it is not live map data or a precise 3D capture.
+- **Skyline (`Skyline.jsx`):** sky dome, sun and moon, stars, clouds, outer ring road with street lamps and moving cars, and a ring of 78 towers. At night the windows light up, tower tops blink red, and dusk passes through an orange horizon.
 
 ## Hover interactions
 
