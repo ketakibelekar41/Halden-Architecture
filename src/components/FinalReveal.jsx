@@ -2,7 +2,7 @@ import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Box3, CanvasTexture, Color, MeshStandardMaterial, SRGBColorSpace, Vector3 } from 'three'
-import { Boundary } from './FurnitureAssembly'
+import { Boundary, useModelGate } from './FurnitureAssembly'
 import { anim } from '../lib/state'
 import { E } from '../lib/timing'
 import { R } from '../animations/constructionTimeline'
@@ -87,6 +87,7 @@ function RoundTrees() {
 // Exterior: ground, the four storeys below, two above, entrance canopy, path and trees grow in after the tour.
 export default function FinalReveal() {
   const root = useRef(), ground = useRef(), low = useRef(), up = useRef()
+  const loadPlants = useModelGate(R.extT[0])
   useFrame(() => {
     const p = anim.p, a = E(p, R.extG), b = E(p, R.extB)
     root.current.visible = a > 0.002; ground.current.scale.setScalar(Math.max(0.01, a))
@@ -102,9 +103,9 @@ export default function FinalReveal() {
         <Box s={[2.2, 0.04, 10]} p={[0, 0.03, 9.3]} c="#b9b2a6" />
       </group>
       <group ref={up} position={[0, 3, 0]}><Floor top={0} fi={3} /><Floor top={3} fi={4} /><Box s={[12.8, 0.3, 8.8]} p={[0, 6.15, 0]} c="#3a3d42" /><Box s={[3, 0.9, 2.4]} p={[-3, 6.75, 1]} c="#6d7178" /></group>
-      <Boundary name="Tropical_Flowering_Plant.glb" fallback={<RoundTrees />}>
-        <Suspense fallback={null}><Shrubs list={SMALL} /><Shrubs list={BIG} /></Suspense>
-      </Boundary>
+      {loadPlants && <Boundary name="Tropical_Flowering_Plant.glb" fallback={<RoundTrees />}>
+        <Suspense fallback={<RoundTrees />}><Shrubs list={SMALL} /><Shrubs list={BIG} /></Suspense>
+      </Boundary>}
     </group>
   )
 }

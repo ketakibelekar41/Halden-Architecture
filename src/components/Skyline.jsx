@@ -30,8 +30,21 @@ function facade() {
     if (lit) { b.globalAlpha = 0.6 + rand() * 0.4; b.fillStyle = warm[(rand() * warm.length) | 0]; b.fillRect(x * C + 4, y * C + 6, C - 8, C - 12); b.globalAlpha = 1 } }
   return [tex(d), tex(e)]
 }
-const Dome = { vs: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fs: 'uniform vec3 uTop; uniform vec3 uHor; uniform float uA; varying vec3 vP; void main(){ float t = pow(clamp(vP.y, 0.0, 1.0), 0.55); gl_FragColor = vec4(mix(uHor, uTop, t), uA); #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }' }
+const Dome = {
+  vs: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fs: `
+    uniform vec3 uTop;
+    uniform vec3 uHor;
+    uniform float uA;
+    varying vec3 vP;
+    void main() {
+      float t = pow(clamp(vP.y, 0.0, 1.0), 0.55);
+      gl_FragColor = vec4(mix(uHor, uTop, t), uA);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `
+}
 const CLOUD_N = new THREE.Color('#2a3550'), ROAD_D = new THREE.Color('#14171d')
 const CARS = [[0.5, 0], [0.5, 2.1], [-0.4, 1.0], [-0.4, 3.6], [0.5, 4.4], [-0.4, 5.5]]
 // Everything beyond the plot: sky dome, sun/moon, stars, clouds, a ring road with lamps and cars, and a skyline of towers. Reacts to anim.night.

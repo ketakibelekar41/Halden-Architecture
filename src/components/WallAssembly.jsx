@@ -4,7 +4,7 @@ import { anim } from '../lib/state'
 import { E, stag } from '../lib/timing'
 import { R, H, EXT_WALLS, INT_WALLS, GLASS, DOORS, HEADERS } from '../animations/constructionTimeline'
 import { Finish } from './MaterialTransition'
-import { Slot } from './FurnitureAssembly'
+import { Slot, useModelGate } from './FurnitureAssembly'
 // The model has its handle on its -x edge; turning it 180deg puts the handle on the free edge, away from the hinge.
 const DOOR = { file: 'Door.glb', fit: { axis: 'y', size: 2.1 }, at: [0, 0, 0], rot: Math.PI }
 
@@ -56,10 +56,11 @@ function Glass({ x, y, z, w, h, alongX, off, rng }) {
 }
 function Door({ x, z, rng }) {
   const g = useRef(), leaf = useRef(), [ok, setOk] = useState(false)
+  const loadModel = useModelGate(rng[0])
   useFrame(() => { const k = E(anim.p, rng); g.current.visible = k > 0.002; leaf.current.scale.y = Math.max(0.001, k); leaf.current.rotation.y = -1.35 * E(anim.p, [rng[1], rng[1] + 0.03]) })
   return (
     <group ref={g} position={[x, 0, z]}>
-      <group ref={leaf}><group position={[0.5, 0, 0]}><Slot m={DOOR} k={0} onOk={() => setOk(true)} /></group><mesh visible={!ok} position={[0.48, 1.05, 0]} castShadow><boxGeometry args={[0.96, 2.1, 0.05]} /><meshStandardMaterial color="#b9935f" roughness={0.55} /></mesh></group>
+      <group ref={leaf}>{loadModel && <group position={[0.5, 0, 0]}><Slot m={DOOR} k={0} onOk={() => setOk(true)} /></group>}<mesh visible={!ok} position={[0.48, 1.05, 0]} castShadow><boxGeometry args={[0.96, 2.1, 0.05]} /><meshStandardMaterial color="#b9935f" roughness={0.55} /></mesh></group>
     </group>
   )
 }

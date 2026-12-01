@@ -71,7 +71,7 @@ Every GLB is cut into loose parts when it loads (cushions, legs, pillows, shades
 
 ## Loader
 
-The loading screen stays until the 3D scene exists and every GLB has loaded or failed. It shows `LOADING MODELS n/total`. Scrolling is locked meanwhile and the page opens at the top. A 40-second cap lifts it on very slow connections; models that missed it show as boxes.
+The loading screen covers only the initial 3D startup. Furniture and doors begin loading shortly before their story stages, and exterior plants load before the exterior reveal. Procedural boxes (and round-tree fallbacks) stay visible until each GLB arrives; a small status badge reports model downloads. A 40-second cap prevents the initial screen from hanging on a slow connection.
 
 ## 3D models (`public/models/`)
 
@@ -95,12 +95,11 @@ Not used right now: `Single Bed.glb`, `Black_Leather_Kitchen_Island.glb`. Keep r
 
 ### Compress heavy models first
 
-Raw downloads are often 10 to 30 MB. Run from the folder that holds the file:
+Several source models are large. Optimize the models actually used by the app before deploying. Keep the original files outside `public/models` until the optimized models have been checked in the app. This preset compresses geometry without simplifying it, reduces textures to 1024 px/WebP, and preserves model node structure used by hover interactions:
 
-    npx @gltf-transform/cli simplify in.glb tmp.glb --ratio 0.1 --error 0.01
-    npx @gltf-transform/cli optimize tmp.glb out.glb --compress meshopt --texture-compress webp --texture-size 1024
+    npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --meshopt-level medium --texture-compress webp --texture-size 1024 --simplify false --flatten false --instance false --join false --palette false
 
-Use a gentler ratio (for example `0.3`) for chairs, lamps and anything small, and `--ratio 0.05` for very heavy plants. Do not over-simplify: tiny parts need to survive for the hover effect. Delete `tmp.glb` and any `(1)` duplicates afterwards.
+If a model is still too large, consider geometry simplification separately and inspect the result closely; small parts are needed for the hover effect. Do not overwrite the original until the model has been validated.
 
 ### How a model is placed
 

@@ -66,9 +66,16 @@ export function Loader({ ready }) {
     return () => clearTimeout(t)
   }, [ok, force, gone])
   const pct = ok ? 100 : Math.min(99, Math.round(progress))
+  const status = !ready ? 'STARTING 3D' : active ? `LOADING MODELS ${loaded}/${total} · ${pct}%` : 'PREPARING SCENE'
   return <AnimatePresence>{!gone && <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.7 }} className="fixed inset-0 z-[100] grid place-items-center bg-night font-mono text-[11px] tracking-[.2em] text-white/60">
     <div className="text-center">HALDEN ROW<div className="mx-auto mt-3 h-px w-40 bg-white/15"><div className="h-full bg-bronze transition-all duration-300" style={{ width: `${Math.max(4, pct)}%` }} /></div>
-      <div className="mt-3 text-[10px] tracking-[.18em] text-white/40">{ready ? `LOADING MODELS ${loaded}/${total} · ${pct}%` : 'STARTING 3D'}</div></div></motion.div>}</AnimatePresence>
+      <div className="mt-3 text-[10px] tracking-[.18em] text-white/40">{status}</div></div></motion.div>}</AnimatePresence>
+}
+
+export function ModelLoadStatus() {
+  const { active, loaded, total } = useProgress()
+  if (!active || total === 0) return null
+  return <div className="glass fixed left-4 top-[calc(58px+env(safe-area-inset-top))] z-30 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-widest text-white/65" role="status" aria-live="polite">LOADING 3D ASSETS {loaded}/{total}</div>
 }
 
 export function ModelErrors() {

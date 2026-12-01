@@ -9,9 +9,18 @@ import { R, lightT } from '../animations/constructionTimeline'
 import { FURNITURE } from '../animations/furnitureData'
 import { Glow } from './MaterialTransition'
 
-// Start downloading every model at once so the loading screen can wait for all of them.
-new Set([...FURNITURE.flatMap((i) => (i.glbs || []).map((g) => g.file)), 'Door.glb', 'Tropical_Flowering_Plant.glb']).forEach((f) => useGLTF.preload('/models/' + encodeURI(f)))
 const FLOOR = 0.035 // top of the finished floor plates
+const MODEL_LOAD_LEAD = 0.008
+export function useModelGate(start) {
+  const [enabled, setEnabled] = useState(false), opened = useRef(false)
+  useFrame(() => {
+    if (!opened.current && anim.p >= Math.max(0, start - MODEL_LOAD_LEAD)) {
+      opened.current = true
+      setEnabled(true)
+    }
+  })
+  return enabled
+}
 // If a model fails (missing file, bad name, corrupt GLB) the box version stays and the reason is shown on screen.
 export class Boundary extends Component {
   state = { err: false }
@@ -57,7 +66,7 @@ export function Slot({ m, k, onOk }) {
   return <Boundary name={m.file}><Suspense fallback={null}><Glb m={m} k={k} onOk={onOk} /></Suspense></Boundary>
 }
 function Piece({ item, rng }) {
-  const g = useRef(), [loaded, setLoaded] = useState({})
+  const g = useRef(), [loaded, setLoaded] = useState({}), loadModels = useModelGate(rng[0])
   useFrame(() => {
     const k = E(anim.p, rng)
     g.current.visible = k > 0.002; g.current.position.y = (1 - k) * 3.6; g.current.rotation.y = item.rot + (1 - k) * 0.6
@@ -65,7 +74,7 @@ function Piece({ item, rng }) {
   })
   return (
     <group ref={g} position={[item.at[0], 0, item.at[1]]} rotation={[0, item.rot, 0]}>
-      {(item.glbs || []).map((m, k) => <Slot key={m.file + k} m={m} k={k} onOk={(i) => setLoaded((l) => (l[i] ? l : { ...l, [i]: true }))} />)}
+      {loadModels && (item.glbs || []).map((m, k) => <Slot key={m.file + k} m={m} k={k} onOk={(i) => setLoaded((l) => (l[i] ? l : { ...l, [i]: true }))} />)}
       {item.parts.map((p, i) => {
         if (p.g !== undefined && loaded[p.g]) return null
         if (p.t === 'glow') return <mesh key={i} position={p.p}><sphereGeometry args={[p.rad, 16, 12]} /><Glow k={p.k} /></mesh>
