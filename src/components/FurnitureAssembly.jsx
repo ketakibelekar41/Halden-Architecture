@@ -2,12 +2,15 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { Box3, Group, Vector3 } from 'three'
+import { hoverables, kindFor, splitBooks } from '../lib/hover'
 import { anim, getUI, setUI } from '../lib/state'
 import { E, stag } from '../lib/timing'
 import { R, lightT } from '../animations/constructionTimeline'
 import { FURNITURE } from '../animations/furnitureData'
 import { Glow } from './MaterialTransition'
 
+// Start downloading every model at once so the loading screen can wait for all of them.
+new Set([...FURNITURE.flatMap((i) => (i.glbs || []).map((g) => g.file)), 'Door.glb', 'Tropical_Flowering_Plant.glb']).forEach((f) => useGLTF.preload('/models/' + encodeURI(f)))
 const FLOOR = 0.035 // top of the finished floor plates
 // If a model fails (missing file, bad name, corrupt GLB) the box version stays and the reason is shown on screen.
 export class Boundary extends Component {
@@ -18,7 +21,7 @@ export class Boundary extends Component {
     console.error('[GLB] could not load', this.props.name, '-', why)
     setUI({ modelErrors: { ...getUI().modelErrors, [this.props.name]: why.slice(0, 140) } })
   }
-  render() { return this.state.err ? null : this.props.children }
+  render() { return this.state.err ? (this.props.fallback ?? null) : this.props.children }
 }
 // Models arrive normalised to ~1 m and centred on the origin, so scale to a real-world size
 // and sit the base on the floor (or hang the top from the ceiling when align:'top').
@@ -30,13 +33,21 @@ function Glb({ m, k, onOk }) {
     const s = m.fit.size / (size[m.fit.axis] || 1)
     o.position.set(-c.x, m.align === 'top' ? -box.max.y : -box.min.y, -c.z)
     const inner = new Group(); inner.add(o); inner.scale.setScalar(s)
+    if (m.hover === 'books' || (m.hover === undefined && kindFor(m.file) === 'books')) splitBooks(o, m.books || ['Cover', 'Pages'], Math.max(size.x, size.y, size.z))
     glow.current = []
     o.traverse((n) => { if (!n.isMesh) return
-      n.castShadow = n.receiveShadow = true
+      n.castShadow = !n.userData.bookP; n.receiveShadow = true
       if (m.emissive && m.emissive.some((k) => (n.material.name || '').startsWith(k))) {
         n.material = n.material.clone(); n.material.emissive.set('#ffb86b'); glow.current.push(n.material) } })
-    return inner
+    const wrap = new Group(); wrap.add(inner)
+    return wrap
   }, [scene, m])
+  useEffect(() => {
+    const kind = m.hover === undefined ? kindFor(m.file) : m.hover
+    if (!kind) return
+    const e = { root: obj, kind, amt: 0, target: 0, seed: Math.random() * 6.28 }; obj.userData.hv = e; hoverables.add(e)
+    return () => { hoverables.delete(e) }
+  }, [obj, m])
   useEffect(() => { onOk(k); console.info('[GLB] loaded', m.file) }, [])
   useFrame(() => { const v = lightT(anim.p) * (0.5 + 1.1 * anim.night); glow.current.forEach((x) => (x.emissiveIntensity = v)) })
   const at = m.at || [0, 0, 0]

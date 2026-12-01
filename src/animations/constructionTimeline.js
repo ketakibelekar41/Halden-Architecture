@@ -9,7 +9,7 @@ export const R = {
   extG: S(8, 0.1, 0.3), extB: S(8, 0.22, 0.62), extT: S(8, 0.5, 0.95)
 }
 export const H = 2.8, CONC = '#8d9096'
-export const EXT_WALLS = [[-6, -4, -4.5, -4], [4.5, -4, 6, -4], [-6, 4, 2, 4], [-6, -4, -6, 1.8], [-6, 3.3, -6, 4], [6, -4, 6, 0.5]]
+export const EXT_WALLS = [[-6, -4, -4.5, -4], [4.5, -4, 6, -4], [-6, 4, 2, 4], [-6, -4, -6, 4], [6, -4, 6, 0.5]]
 export const INT_WALLS = [[-6, 0.5, -3, 0.5], [-2, 0.5, 0, 0.5], [1, 0.5, 3, 0.5], [4.5, 0.5, 6, 0.5], [-1, 0.5, -1, 4], [2, 0.5, 2, 4]]
 // [center x, width, y-centre, height, alongX, slide offset, order]
 export const GLASS = [

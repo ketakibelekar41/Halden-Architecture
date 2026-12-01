@@ -8,6 +8,8 @@ import CameraController from './CameraController'
 import ScrollAnimationController from './ScrollAnimationController'
 import InteractiveHotspots from './InteractiveHotspots'
 import FinalReveal from './FinalReveal'
+import Skyline from './Skyline'
+import HoverController from './HoverController'
 const mobile = typeof window !== 'undefined' && Math.min(innerWidth, innerHeight) < 700
 export default function ExperienceCanvas({ onReady }) {
   return (
@@ -22,6 +24,8 @@ export default function ExperienceCanvas({ onReady }) {
           <BlueprintLayer />
           <ApartmentModel />
           <FinalReveal />
+          <Skyline />
+          <HoverController />
           <InteractiveHotspots />
         </Suspense>
       </Canvas>

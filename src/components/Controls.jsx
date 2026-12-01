@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Moon, Sun, Play, Pause, RotateCcw, PenTool, Home } from 'lucide-react'
 import { useProgress } from '@react-three/drei'
 import { anim, setUI, useUI } from '../lib/state'
+import { zoomBy, resetLook } from '../lib/look'
 import { goTo, release, playTour } from '../lib/scroll'
 import { selectRoom } from '../lib/rooms'
 import { ROOMS } from '../data/rooms'
@@ -52,20 +53,47 @@ export function SectionDots() {
     </nav>
   )
 }
+// Full-screen loader: stays until the 3D scene exists AND every GLB has finished (or failed), then lifts. A 40 s cap stops it hanging on a bad connection.
 export function Loader({ ready }) {
-  const { progress } = useProgress(), [gone, setGone] = useState(false)
-  useEffect(() => { if (ready) { const t = setTimeout(() => setGone(true), 500); return () => clearTimeout(t) } }, [ready])
+  const { progress, active, loaded, total } = useProgress(), [gone, setGone] = useState(false), [force, setForce] = useState(false)
+  const ok = ready && !active && (total === 0 || progress >= 99.9)
+  useEffect(() => { const t = setTimeout(() => setForce(true), 40000); return () => clearTimeout(t) }, [])
+  useEffect(() => {
+    if (gone) return
+    document.documentElement.style.overflow = 'hidden'
+    if (!(ok || force)) return
+    const t = setTimeout(() => { document.documentElement.style.overflow = ''; window.scrollTo(0, 0); setGone(true); window.dispatchEvent(new Event('resize')) }, force ? 0 : 900)
+    return () => clearTimeout(t)
+  }, [ok, force, gone])
+  const pct = ok ? 100 : Math.min(99, Math.round(progress))
   return <AnimatePresence>{!gone && <motion.div exit={{ opacity: 0 }} transition={{ duration: 0.7 }} className="fixed inset-0 z-[100] grid place-items-center bg-night font-mono text-[11px] tracking-[.2em] text-white/60">
-    <div className="text-center">HALDEN ROW<div className="mx-auto mt-3 h-px w-40 bg-white/15"><div className="h-full bg-bronze transition-all" style={{ width: ready ? '100%' : `${Math.max(10, progress)}%` }} /></div></div></motion.div>}</AnimatePresence>
+    <div className="text-center">HALDEN ROW<div className="mx-auto mt-3 h-px w-40 bg-white/15"><div className="h-full bg-bronze transition-all duration-300" style={{ width: `${Math.max(4, pct)}%` }} /></div>
+      <div className="mt-3 text-[10px] tracking-[.18em] text-white/40">{ready ? `LOADING MODELS ${loaded}/${total} · ${pct}%` : 'STARTING 3D'}</div></div></motion.div>}</AnimatePresence>
 }
 
 export function ModelErrors() {
   const { modelErrors } = useUI(), names = Object.keys(modelErrors)
   if (!names.length) return null
   return (
-    <div className="glass fixed bottom-16 right-4 z-30 max-w-xs rounded-xl p-3 font-mono text-[11px] text-red-300" role="alert">
+    <div className="glass fixed bottom-16 right-4 mb-2 z-30 max-w-xs rounded-xl p-3 font-mono text-[11px] text-red-300" role="alert">
       <div className="mb-1 text-red-200">3D models that did not load (boxes shown instead):</div>
       {names.map((n) => <div key={n}>{n}: {modelErrors[n]}</div>)}
     </div>
   )
+}
+
+// Small hint that fades away after the first drag.
+export function DragHint() {
+  const { dragged } = useUI()
+  return <div className="pointer-events-none fixed bottom-4 left-4 z-30 hidden font-mono text-[10px] uppercase tracking-[.16em] text-white/45 transition-opacity duration-700 md:block" style={{ opacity: dragged ? 0 : 1 }}>Drag to look · Ctrl + scroll to zoom · hover furniture</div>
+}
+
+export function ZoomControls() {
+  const b = 'glass grid h-9 w-9 place-items-center rounded-full font-mono text-base text-ink/90 hover:text-bronze'
+  return (
+    <div className="fixed bottom-4 right-4 z-30 flex gap-2" data-nodrag>
+      <button className={b} aria-label="Zoom out" onClick={() => zoomBy(0.8)}>−</button>
+      <button className={b} aria-label="Zoom in" onClick={() => zoomBy(1.25)}>+</button>
+      <button className={b + ' text-[10px]'} aria-label="Reset view" onClick={() => resetLook()}>1×</button>
+    </div>)
 }
