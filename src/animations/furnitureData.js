@@ -47,5 +47,4 @@ export const FURNITURE = [
   { id: 'wall_lamp2', decor: true, at: [0.9, 3.73], rot: Math.PI, glbs: [{ file: 'wall_lamp.glb', fit: F('y', 0.35), at: [0, 1.25, 0] }], parts: [g(0.08, 0, 1.4, 0, 0.8, 0)] },
   { id: 'curtains', decor: true, at: [-3.4, -3.85], rot: 0, parts: [b(1.4, 2.6, 0.08, '#d6cdbd', 0, 1.3, 0, 1), b(1.4, 2.6, 0.08, '#d6cdbd', 5.2, 1.3, 0, 1)] }
 ]
-// Interior point lights. The last two sit next to the bathroom wall lamps.
 export const PENDANT_LIGHTS = [[-3.2, 2.35, -1.5], [3.5, 2.35, -1.2], [-3.5, 2.35, 2.4], [0.5, 2.35, 2.4], [-0.7, 1.5, 3.4], [0.9, 1.5, 3.4]]
