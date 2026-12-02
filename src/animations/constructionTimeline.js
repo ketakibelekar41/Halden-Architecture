@@ -24,3 +24,4 @@ export const HEADERS = [[-3, -2], [0, 1], [3, 4.5]]
 // [x1,x2,z1,z2, final colour, key]
 export const PLATES = [[-6, 1, -4, 0.5, '#9b7448'], [1, 6, -4, 0.5, '#e4e1db'], [-6, -1, 0.5, 4, '#9b7448'], [-1, 2, 0.5, 4, '#e4e1db'], [2, 6, 0.5, 4, '#6e6a64']]
 export const lightT = (p) => E(p, R.light)
+export const activeLightT = (p, room, night) => Math.max(lightT(p), room ? night : 0)

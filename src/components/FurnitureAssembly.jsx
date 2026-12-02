@@ -5,7 +5,7 @@ import { Box3, Group, Vector3 } from 'three'
 import { hoverables, kindFor, splitBooks } from '../lib/hover'
 import { anim, getUI, setUI } from '../lib/state'
 import { E, stag } from '../lib/timing'
-import { R, lightT } from '../animations/constructionTimeline'
+import { R, activeLightT } from '../animations/constructionTimeline'
 import { FURNITURE } from '../animations/furnitureData'
 import { Glow } from './MaterialTransition'
 
@@ -58,7 +58,7 @@ function Glb({ m, k, onOk }) {
     return () => { hoverables.delete(e) }
   }, [obj, m])
   useEffect(() => { onOk(k); console.info('[GLB] loaded', m.file) }, [])
-  useFrame(() => { const v = lightT(anim.p) * (0.5 + 1.1 * anim.night); glow.current.forEach((x) => (x.emissiveIntensity = v)) })
+  useFrame(() => { const v = activeLightT(anim.p, anim.room, anim.night) * (0.5 + 1.1 * anim.night); glow.current.forEach((x) => (x.emissiveIntensity = v)) })
   const at = m.at || [0, 0, 0]
   return <group position={[at[0], at[1] + (m.align === 'top' || m.at ? 0 : FLOOR), at[2]]} rotation={[0, m.rot || 0, 0]}><primitive object={obj} /></group>
 }

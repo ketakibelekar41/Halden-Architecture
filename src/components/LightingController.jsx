@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { anim } from '../lib/state'
 import { E, S } from '../lib/timing'
-import { lightT } from '../animations/constructionTimeline'
+import { activeLightT } from '../animations/constructionTimeline'
 import { PENDANT_LIGHTS } from '../animations/furnitureData'
 import { skyColors } from '../lib/sky'
 const BLUE = new THREE.Color('#0a1020'), CHAR = new THREE.Color('#14171c')
@@ -13,7 +13,7 @@ export default function LightingController() {
   const sun = useRef(), hemi = useRef(), pts = useRef([]), tmp = useRef({ bg: new THREE.Color() })
   useEffect(() => { scene.background = new THREE.Color(BLUE); scene.fog = new THREE.Fog(BLUE, 60, 300) }, [scene])
   useFrame(() => {
-    const p = anim.p, n = anim.night, lt = lightT(p), { bg } = tmp.current
+    const p = anim.p, n = anim.night, lt = activeLightT(p, anim.room, n), { bg } = tmp.current
     bg.copy(BLUE).lerp(CHAR, E(p, S(2, 0.1, 0.5))).lerp(skyColors(n).hor, E(p, S(8, 0.1, 0.5)))
     scene.background?.copy(bg); scene.fog?.color.copy(bg)
     sun.current.intensity = (1.25 - 1.15 * n) * E(p, S(1, 0.5, 1))
