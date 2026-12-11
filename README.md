@@ -16,7 +16,7 @@ Node 18+ (tested on v22). Run the commands from the project root (the folder tha
 
 | # | Section | What happens |
 |---|---------|--------------|
-| 0 | Hero | Top-down view of the plot |
+| 0 | Hero | An angled drafting table, a blueprint that unrolls, tools settling around it, then a camera move as plan lines trace across the paper |
 | 1 | Blueprint | CAD lines and room labels draw themselves |
 | 2 | Foundation and walls | Slab rises, exterior and interior walls grow |
 | 3 | Rooms | Interior partitions, door frames |
@@ -76,6 +76,8 @@ The loading screen covers only the initial 3D startup. Furniture and doors begin
 ## 3D models (`public/models/`)
 
 Files must be named exactly like this (underscores, case-sensitive). A missing or misnamed file shows a box instead, plus a red list bottom-right and a console message.
+
+The hero tabletop is assembled from the individual table, plan, and drafting-tool GLBs in `public/models/`. `TabletopStage.jsx` links the paper rollout, camera move, and blueprint line drawing to scroll progress; the blueprint PNG fades in over the drawn lines. `Oak table.glb` is used for the scene, while `Draft Table.glb` is available as an alternative.
 
 | File | Used for |
 |------|----------|

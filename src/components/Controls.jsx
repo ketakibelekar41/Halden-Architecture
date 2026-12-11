@@ -16,7 +16,7 @@ export function ControlBar() {
     <div className="fixed right-4 top-[max(14px,env(safe-area-inset-top))] z-20 flex max-w-[70vw] flex-wrap justify-end gap-1.5">
       <Btn onClick={() => { release(); goTo(S(1, 0.85)[0]) }}><PenTool size={13} />Blueprint</Btn>
       <Btn onClick={() => { release(); goTo(S(6, 0.98)[0], 2) }}><Home size={13} />Completed</Btn>
-      <Btn aria-pressed={ui.night} onClick={() => { anim.nightT = anim.nightT ? 0 : 1; setUI({ night: !!anim.nightT }) }}>{ui.night ? <Sun size={13} /> : <Moon size={13} />}{ui.night ? 'Day' : 'Night'}</Btn>
+      {/* <Btn aria-pressed={ui.night} onClick={() => { anim.nightT = anim.nightT ? 0 : 1; setUI({ night: !!anim.nightT }) }}>{ui.night ? <Sun size={13} /> : <Moon size={13} />}{ui.night ? 'Day' : 'Night'}</Btn> */}
       <Btn aria-pressed={ui.touring} onClick={playTour}>{ui.touring ? <Pause size={13} /> : <Play size={13} />}{ui.touring ? 'Pause tour' : 'Play tour'}</Btn>
       <Btn onClick={() => { release(); goTo(0, 1.4) }}><RotateCcw size={13} />Restart</Btn>
     </div>
@@ -48,7 +48,8 @@ export function SectionDots() {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
   return (
     <nav className="fixed right-2.5 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2.5 md:flex" aria-label="Sections">
-      {VH.map((_, i) => <button key={i} aria-label={`Section ${i + 1}`} onClick={() => { release(); goTo(Math.min(1, (CUM[i] + (VH[i] > 100 ? 20 : 0)) / TOT), 1.4) }}
+      {/* {VH.map((_, i) => <button key={i} aria-label={`Section ${i + 1}`} onClick={() => { release(); goTo(Math.min(1, (CUM[i] + (VH[i] > 100 ? 20 : 0)) / TOT), 1.4) }} */}
+            {VH.slice(0, 7).map((_, i) => <button key={i} aria-label={`Section ${i + 1}`} onClick={() => { release(); goTo(Math.min(1, (CUM[i] + (VH[i] > 100 ? 20 : 0)) / TOT), 1.4) }}
         className={`h-2.5 w-2.5 rounded-full border border-ink ${i === idx ? 'border-bronze bg-bronze' : 'opacity-50'}`} />)}
     </nav>
   )
