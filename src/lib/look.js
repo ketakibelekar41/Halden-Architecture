@@ -1,6 +1,6 @@
 import { setUI } from './state'
 // Drag-to-look: yaw/pitch offsets that sit on top of the scroll-driven camera path. Mouse / pen drag; double-click resets.
-export const look = { yaw: 0, pitch: 0, ty: 0, tp: 0, drag: false }
+export const look = { yaw: 0, pitch: 0, ty: 0, tp: 0, drag: false ,roof: false}
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 export const resetLook = () => { look.ty = look.tp = 0; look.tz = 1 }
 export function bindLook() {
@@ -12,7 +12,8 @@ export function bindLook() {
   }
   const move = (e) => {
     if (!look.drag || e.pointerId !== id) return
-    look.ty = clamp(look.ty + (e.clientX - lx) * 0.005, -2.4, 2.4); look.tp = clamp(look.tp + (e.clientY - ly) * 0.004, -1.0, 1.0)
+    look.ty += (e.clientX - lx) * 0.005
+    look.tp = clamp(look.tp + (e.clientY - ly) * 0.004, -1.4, 1.4)
     lx = e.clientX; ly = e.clientY
     if (!told) { told = true; setUI({ dragged: true }) }
   }
